@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Rotina Tracker">
+    <meta name="theme-color" content="#0f172a">
+    <title>Rotina Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(to bottom right, #0f172a, #1e293b, #0f172a);
+            color: #fff;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .streak {
+            background: linear-gradient(to right, #f97316, #ef4444);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .streak-number {
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .streak-label {
+            color: #fed7aa;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .day-selector {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e293b;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .day-selector button {
+            padding: 0.5rem 1rem;
+            background: #334155;
+            border: none;
+            color: #fff;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .day-selector button:hover {
+            background: #475569;
+        }
+
+        .day-selector button:active {
+            transform: scale(0.95);
+        }
+
+        .day-info {
+            text-align: center;
+        }
+
+        .day-info .day-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .day-info .day-date {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .progress-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .progress-header .label {
+            font-weight: 600;
+        }
+
+        .progress-header .count {
+            color: #94a3b8;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #334155;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #22c55e, #10b981);
+            transition: width 0.3s ease;
+        }
+
+        .progress-percent {
+            color: #94a3b8;
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+
+        .tasks {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .task {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background: #334155;
+            border: 1px solid #475569;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .task:active {
+            transform: scale(0.98);
+        }
+
+        .task.completed {
+            background: linear-gradient(135deg, #064e3b, #065f46);
+            border-color: #10b981;
+        }
+
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            border-radius: 50%;
+            background: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            margin-top: 0.25rem;
+            font-size: 0.85rem;
+        }
+
+        .task.completed .task-checkbox {
+            background: #22c55e;
+            color: #fff;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.25rem;
+        }
+
+        .task-label {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .task.completed .task-label {
+            color: #86efac;
+            text-decoration: line-through;
+        }
+
+        .task-duration {
+            font-size: 0.75rem;
+            background: #475569;
+            color: #cbd5e1;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+        }
+
+        .task-time {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .task.completed .task-time {
+            color: #86efac;
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .btn-reset {
+            background: #dc2626;
+        }
+
+        .btn-reset:hover {
+            background: #b91c1c;
+        }
+
+        .btn-today {
+            background: #2563eb;
+        }
+
+        .btn-today:hover {
+            background: #1d4ed8;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .week-stats {
+            background: #1e293b;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .week-stats h3 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+        }
+
+        .week-day {
+            text-align: center;
+            padding: 0.75rem 0.5rem;
+            background: #334155;
+            border-radius: 0.5rem;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .week-day.today {
+            border-color: #3b82f6;
+        }
+
+        .week-day-label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-bottom: 0.25rem;
+        }
+
+        .week-day-percent {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .week-day-percent.high {
+            color: #22c55e;
+        }
+
+        .week-day-percent.medium {
+            color: #eab308;
+        }
+
+        .week-day-percent.low {
+            color: #64748b;
+        }
+
+        .tip {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid #3b82f6;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #93c5fd;
+            margin-top: 2rem;
+        }
+
+        @supports (padding: max(0px)) {
+            body {
+                padding-top: max(1rem, env(safe-area-inset-top));
+                padding-bottom: max(1rem, env(safe-area-inset-bottom));
+                padding-left: max(1rem, env(safe-area-inset-left));
+                padding-right: max(1rem, env(safe-area-inset-right));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Rotina Tracker</h1>
+            <p>Eduardo Sakai • 5h-22h</p>
+        </div>
+
+        <div class="streak">
+            <div class="streak-number" id="streakNumber">0</div>
+            <div class="streak-label">Dias de sequência 🔥</div>
+        </div>
+
+        <div class="day-selector">
+            <button onclick="changeDay(-1)">← Anterior</button>
+            <div class="day-info">
+                <div class="day-name" id="dayName">Segunda</div>
+                <div class="day-date" id="dayDate">15/07/2026</div>
+            </div>
+            <button onclick="changeDay(1)">Próximo →</button>
+        </div>
+
+        <div class="progress-section">
+            <div class="progress-header">
+                <span class="label">Progresso do dia</span>
+                <span class="count"><span id="completed">0</span>/<span id="total">10</span> tarefas</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="progress-percent"><span id="progressPercent">0</span>% completo</div>
+        </div>
+
+        <div class="tasks" id="tasksList"></div>
+
+        <div class="actions">
+            <button class="btn btn-reset" onclick="resetDay()">🔄 Reset Dia</button>
+            <button class="btn btn-today" onclick="goToday()">Hoje</button>
+        </div>
+
+        <div class="week-stats">
+            <h3>📊 Semana</h3>
+            <div class="week-grid" id="weekGrid"></div>
+        </div>
+
+        <div class="tip">
+            💡 <strong>Dica:</strong> Clique nas tarefas para marcar como concluído. Seus dados são salvos automaticamente.
+        </div>
+    </div>
+
+    <script>
+        const taskTemplates = {
+            weekday: [
+                { id: 'acordar', time: '5:00', label: 'Acordar + Meditação', duration: '15min' },
+                { id: 'treino', time: '5:15', label: 'Treino', duration: '1h' },
+                { id: 'banho', time: '6:15', label: 'Banho + Café', duration: '45min' },
+                { id: 'ingles1', time: '7:00', label: 'Inglês', duration: '30min' },
+                { id: 'prep', time: '7:30', label: 'Prep + Sair', duration: '30min' },
+                { id: 'trabalho', time: '9:00', label: 'Trabalho GR6', duration: '10h' },
+                { id: 'trajeto', time: '19:00', label: 'Trajeto + Descanso', duration: '1h' },
+                { id: 'jantar', time: '20:00', label: 'Jantar + Higiene', duration: '30min' },
+                { id: 'negocio', time: '20:30', label: 'Royal Music Report', duration: '1h' },
+                { id: 'planejamento', time: '21:30', label: 'Planejamento + Dieta', duration: '30min' },
+                { id: 'dormir', time: '22:00', label: 'Dormir', duration: '' },
+            ],
+            weekend: [
+                { id: 'acordar', time: 'Natural', label: 'Acordar (sem alarme)', duration: '' },
+                { id: 'treino', time: '~8:00', label: 'Treino', duration: '1h' },
+                { id: 'cafe', time: '~9:00', label: 'Café + Engenharia Dieta', duration: '2h' },
+                { id: 'negocio', time: '~12:00', label: 'Royal Music Report', duration: '3h' },
+                { id: 'ingles', time: '~15:00', label: 'Inglês + Revisão', duration: '1h' },
+                { id: 'repouso', time: '~19:00', label: 'Repouso + Planejamento', duration: 'Livre' },
+            ]
+        };
+
+        let currentDate = new Date();
+        let tasks = {};
+        let streak = 0;
+        let weekStats = {};
+
+        function getDateString(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function isWeekday(dateStr) {
+            const date = new Date(dateStr + 'T00:00:00');
+            const day = date.getDay();
+            return day !== 0 && day !== 6;
+        }
+
+        function getTaskTemplate(dateStr) {
+            return isWeekday(dateStr) ? taskTemplates.weekday : taskTemplates.weekend;
+        }
+
+        function getDayName(date) {
+            const days = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+            return days[date.getDay()];
+        }
+
+        function saveData() {
+            localStorage.setItem('rotina-tracker', JSON.stringify({
+                tasks,
+                streak,
+                weekStats
+            }));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('rotina-tracker');
+            if (saved) {
+                const data = JSON.parse(saved);
+                tasks = data.tasks || {};
+                streak = data.streak || 0;
+                weekStats = data.weekStats || {};
+            }
+        }
+
+        function toggleTask(taskId) {
+            const dateStr = getDateString(currentDate);
+            if (!tasks[dateStr]) tasks[dateStr] = {};
+            
+            tasks[dateStr][taskId] = !tasks[dateStr][taskId];
+            
+            const template = getTaskTemplate(dateStr);
+            const completed = template.filter(t => tasks[dateStr][t.id]).length;
+            
+            if (completed === template.length) {
+                streak++;
+            } else if (completed === 0) {
+                streak = Math.max(0, streak - 1);
+            }
+
+            weekStats[dateStr] = (completed / template.length * 100).toFixed(0);
+            
+            saveData();
+            render();
+        }
+
+        function changeDay(days) {
+            currentDate.setDate(currentDate.getDate() + days);
+            render();
+        }
+
+        function goToday() {
+            currentDate = new Date();
+            render();
+        }
+
+        function resetDay() {
+            if (confirm('Resetar tarefas de hoje?')) {
+                const dateStr = getDateString(currentDate);
+                delete tasks[dateStr];
+                saveData();
+                render();
+            }
+        }
+
+        function render() {
+            const dateStr = getDateString(currentDate);
+            const template = getTaskTemplate(dateStr);
+            const currentTasks = tasks[dateStr] || {};
+            const completed = template.filter(t => currentTasks[t.id]).length;
+            const percent = (completed / template.length * 100).toFixed(0);
+
+            // Update header
+            document.getElementById('dayName').textContent = getDayName(currentDate);
+            document.getElementById('dayDate').textContent = currentDate.toLocaleDateString('pt-BR');
+
+            // Update streak
+            document.getElementById('streakNumber').textContent = streak;
+
+            // Update progress
+            document.getElementById('completed').textContent = completed;
+            document.getElementById('total').textContent = template.length;
+            document.getElementById('progressFill').style.width = percent + '%';
+            document.getElementById('progressPercent').textContent = percent;
+
+            // Update tasks
+            const tasksList = document.getElementById('tasksList');
+            tasksList.innerHTML = '';
+            template.forEach(task => {
+                const isCompleted = currentTasks[task.id];
+                const taskEl = document.createElement('div');
+                taskEl.className = 'task' + (isCompleted ? ' completed' : '');
+                taskEl.onclick = () => toggleTask(task.id);
+                
+                taskEl.innerHTML = `
+                    <div class="task-checkbox">${isCompleted ? '✓' : '✕'}</div>
+                    <div class="task-content">
+                        <div class="task-header">
+                            <div class="task-label">${task.label}</div>
+                            ${task.duration ? `<div class="task-duration">${task.duration}</div>` : ''}
+                        </div>
+                        <div class="task-time">${task.time}</div>
+                    </div>
+                `;
+                tasksList.appendChild(taskEl);
+            });
+
+            // Update week stats
+            const weekGrid = document.getElementById('weekGrid');
+            weekGrid.innerHTML = '';
+            for (let i = 0; i < 7; i++) {
+                const date = new Date();
+                const dayOffset = date.getDay() === 0 ? -6 : 1;
+                date.setDate(date.getDate() - date.getDay() + dayOffset + i);
+                const dayDateStr = getDateString(date);
+                const dayPercent = weekStats[dayDateStr] || 0;
+                const isToday = dayDateStr === getDateString(new Date());
+                
+                const dayEl = document.createElement('div');
+                dayEl.className = 'week-day' + (isToday ? ' today' : '');
+                
+                let percentClass = 'low';
+                if (dayPercent >= 80) percentClass = 'high';
+                else if (dayPercent >= 50) percentClass = 'medium';
+                
+                dayEl.innerHTML = `
+                    <div class="week-day-label">${['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab', 'Dom'][date.getDay() === 0 ? 6 : date.getDay() - 1]}</div>
+                    <div class="week-day-percent ${percentClass}">${dayPercent}%</div>
+                `;
+                weekGrid.appendChild(dayEl);
+            }
+        }
+
+        // Initialize
+        loadData();
+        render();
+    </script>
+</body>
+</html>
